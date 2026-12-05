@@ -1,38 +1,22 @@
 # BodyHairSliders
 
-BodyHairSliders is a Skyrim SE/AE SKSE plugin that exposes compatible third-party body-hair overlays through a unified RaceMenu frontend.
+BodyHairSliders est un plugin SKSE pour Skyrim Special Edition / Anniversary Edition qui expose des overlays de pilosité de mods tiers sous forme de sliders unifiés dans l'onglet Hair de RaceMenu.
 
-The mod does **not** redistribute provider textures or meshes. Supported body-hair mods remain external dependencies.
+Le projet ne redistribue pas les textures ou meshes des providers : les mods d'origine doivent rester installés.
 
-## Current version
+## État actuel
 
-**v0.10.4 — lazy SKEE initialization + targeted modern overlay updates**
+- Version de dépôt : 0.11.0.
+- Branche de développement : dev/unified-runtime-support.
+- Statut : développement, non validé pour publication.
+- La restructuration 0.11.0 ajoute la mémoire documentaire persistante ; elle ne modifie pas la logique runtime héritée de 0.10.5.
+- Le dernier correctif Papyrus doit encore être recompilé et les corrections Full Body / couleur doivent encore être revalidées en jeu.
 
-One archive and one DLL support both the legacy RaceMenu/SKEE v1 path and the modern SKEE v2+ path.
+Pour reprendre le développement, commencer par AGENTS.md puis docs/STATUS.md et docs/HANDOVER.md.
 
-## Runtime compatibility
+## Fonctionnalités
 
-Validated / intended targets:
-
-- **Skyrim SE 1.5.97** — legacy RaceMenu/SKEE v1 through RaceMenu `NiOverride` Papyrus natives.
-- **Skyrim 1.6.640** — RaceMenu 0.4.19.14 may expose SKEE Overlay/Override v1 and is routed through the same safe legacy backend.
-- **Skyrim SE/AE 1.6.1170** — modern RaceMenu/SKEE v2+ C++ backend.
-
-Backend selection:
-
-```text
-Overlay v1 + Override v1
-  -> legacy-papyrus
-
-Overlay v2+ + Override v2+
-  -> modern
-```
-
-Since v0.10.3, BodyHairSliders does **not** exchange SKEE interfaces during normal save loading. SKEE initialization is deferred until RaceMenu actually requests BodyHairSliders controls. This avoids the save-load CTD observed on modern SKEE while RaceMenu was processing unrelated overlay installation tasks.
-
-## RaceMenu controls
-
-Depending on installed providers, BodyHairSliders exposes the following controls in RaceMenu's native **Hair** category:
+Selon les providers installés, BodyHairSliders peut exposer :
 
 - Full Body Hair
 - Pubic Hair
@@ -47,176 +31,140 @@ Depending on installed providers, BodyHairSliders exposes the following controls
 - Butt Hair
 - Body Hair Color
 
-Each region uses `0 = None / Shaved`, followed by the detected styles. Existing supported overlays are detected when RaceMenu opens and reflected by the sliders.
+Chaque région utilise 0 = None / Shaved.
 
-`Body Hair Color` provides `Match Hair` plus built-in presets.
+Body Hair Color propose Match Hair et dix presets internes. L'aperçu couleur sous forme de swatch/losange natif RaceMenu est demandé mais pas encore implémenté.
 
-## Supported providers
+Les overlays compatibles déjà présents sur le joueur sont détectés lorsque RaceMenu ouvre les contrôles afin de restaurer la position des sliders.
+
+## Providers supportés
+
+Le FOMOD contient actuellement des définitions optionnelles pour :
 
 - Nordic Warmaiden Body Hair
 - HIMBO V3 Bodyhair Overlays for Racemenu
 - Pubes Forever Female / Pubic Hairstyles All In One CBBE
-- Pubes Forever for Males
+- Pubes Forever Male
 - OPubes NG compatibility
 - More Pubes for SlaveTats
-- Natural Pubic Hairstyles — standard variants
-- Natural Pubic Hairstyles - UBE
-- Body Hair Overlays for Male and Female — BH extra variants
+- Natural Pubic Hairstyles
+- Natural Pubic Hairstyles UBE
+- Body Hair Overlays for Male and Female
 
-Provider definitions are installed under:
+Les définitions sont installées sous Data/SKSE/Plugins/BodyHairSliders/providers.
 
-```text
-SKSE/Plugins/BodyHairSliders/providers/*.json
-```
+## Architecture de compatibilité
 
-### Body Hair Overlays for Male and Female
+BodyHairSliders interroge l'ABI SKEE à l'exécution :
 
-The BH extra variants provider is mapped as follows:
+~~~text
+Overlay v1 + Override v1
+    -> legacy-papyrus
+    -> NiOverride Papyrus natives
 
-- `BH_F.dds` / `BH_M.dds` -> **Full Body Hair**
-- `BH_F_Arms.dds` / `BH_M_Arms.dds` -> **Arm Hair**
-- `BH_F_Legs.dds` / `BH_M_Legs.dds` -> **Leg Hair**
+Overlay v2+ + Override v2+
+    -> modern
+    -> C++ SKEE wrapper
+~~~
 
-The original provider mod must remain installed.
+Cibles historiques :
 
-## Modern SKEE v2+ backend
+- Skyrim 1.5.97 : backend legacy SKEE v1, ligne compat validée historiquement ;
+- Skyrim 1.6.640 avec RaceMenu 0.4.19.14 : SKEE v1/v1/v1 observé, donc backend legacy ;
+- Skyrim 1.6.1170 : backend moderne SKEE v2+, cible principale actuelle.
 
-v0.10.4 completes the local SKEE v2 `IOverrideInterface` wrapper with RaceMenu's official targeted node-property methods:
+L'initialisation SKEE est différée jusqu'à l'utilisation de RaceMenu afin d'éviter l'interaction observée avec le chargement des overlays pendant le chargement d'une sauvegarde.
 
-```text
-SetNodeProperty(...)
-GetNodeProperty(...)
-```
+Voir docs/ARCHITECTURE.md et docs/DECISIONS.md.
 
-Normal BodyHairSliders changes now use this sequence:
+## Prérequis
 
-```text
-persist BodyHairSliders node overrides
--> update only the affected live Body/Hands/Feet overlay node
--> no global SetNodeProperties()
--> no AddNodeOverrideUpdate()
--> no ActorUpdateManager::Flush()
-```
+- Skyrim Special Edition / Anniversary Edition sur une cible compatible ;
+- SKSE64 correspondant au runtime ;
+- Address Library correspondant au runtime ;
+- RaceMenu/SKEE correspondant au runtime ;
+- au moins un provider supporté pour afficher des styles ;
+- pour compiler : CMake, MSVC, vcpkg et le compilateur Papyrus de Skyrim.
 
-Texture, tint and alpha are applied directly to the exact overlay geometry owned by the selected BodyHairSliders region. `None / Shaved` likewise hides only the affected live overlay node after removing its persistent overrides.
+## Installation utilisateur
 
-Expected modern apply log entries end with:
+1. Installer SKSE64, Address Library et RaceMenu.
+2. Installer un ou plusieurs packs de pilosité supportés.
+3. Installer l'archive FOMOD BodyHairSliders.
+4. Sélectionner uniquement les providers réellement présents.
+5. Sélectionner Extended Overlay Slots si aucune autre configuration ne fournit assez de slots.
+6. Activer BodyHairSliders.esp.
+7. Lancer Skyrim et ouvrir RaceMenu.
+8. Ouvrir Hair.
 
-```text
-refresh=targeted-node
-```
+L'option Extended Overlay Slots configure :
 
-This is intended to fix modern-backend cases where:
+- Body = 20
+- Hands = 10
+- Feet = 10
 
-- a newly selected Full Body Hair texture was stored but not visibly updated;
-- Body Hair Color values were stored for all active regions but only some overlays visibly recolored;
-- broad RaceMenu node refreshes caused cumulative face distortion or interacted badly with unrelated SKEE overlay work.
+Elle sert à la capacité ; elle n'est pas le correctif du crash historique de chargement.
 
-## Legacy SKEE v1 backend
+## Configuration
 
-Legacy SKEE v1 is never cast to the modern wrapper ABI. BodyHairSliders uses RaceMenu's stable `NiOverride` Papyrus natives for overlay detection and application.
+Fichier principal installé :
 
-The legacy recoloring path caches active BodyHairSliders regions and batches recoloring into a single `NiOverride.ApplyNodeOverrides()` refresh.
+Data/SKSE/Plugins/BodyHairSliders/config.json
 
-## Extended overlay slots
+La configuration livrée active Match Hair par défaut et désactive le Proof of Concept.
 
-BodyHairSliders optionally provides:
+## Compilation
 
-```ini
-[Overlays/Body]
-iNumOverlays=20
+Depuis la racine :
 
-[Overlays/Hands]
-iNumOverlays=10
+~~~bat
+build_release.bat
+~~~
 
-[Overlays/Feet]
-iNumOverlays=10
-```
+VCPKG_ROOT est obligatoire. SKYRIM_DIR peut être défini pour pointer vers une installation Skyrim contenant Papyrus Compiler.
 
-This is useful when the normal RaceMenu overlay slots are already occupied by other overlays. A tested modern setup required the extended counts because the default `6 / 3 / 3` slots were already full.
+Le build produit normalement :
 
-## Requirements
+~~~text
+package/BodyHairSliders.esp
+package/SKSE/Plugins/BodyHairSliders.dll
+package/Scripts/BodyHairSliders.pex
+package/Scripts/BodyHairSlidersRaceMenu.pex
+dist/BodyHairSliders-v0.11.0-FOMOD.zip
+~~~
 
-- Skyrim Special Edition / Anniversary Edition on a supported runtime
-- matching SKSE64
-- Address Library matching the runtime
-- RaceMenu matching the runtime
-- one or more supported body-hair provider mods
+Le build vérifie aussi la structure du FOMOD.
 
-## Installation
-
-1. Install SKSE64, Address Library and RaceMenu for the current Skyrim runtime.
-2. Install one or more supported body-hair providers.
-3. Install `BodyHairSliders-v0.10.4-FOMOD.zip`.
-4. Select only the providers actually installed.
-5. Enable Extended Overlay Slots if the normal RaceMenu slots are already occupied.
-6. Enable `BodyHairSliders.esp`.
-7. Launch Skyrim and load the save normally.
-8. Open RaceMenu with `showracemenu` and use the **Hair** category.
+La compilation finale 0.11.0 n'a pas encore été exécutée après la restructuration documentaire. Voir docs/TESTING.md.
 
 ## Diagnostics
 
-Log path:
+Log runtime :
 
-```text
 Documents/My Games/Skyrim Special Edition/SKSE/BodyHairSliders.log
-```
 
-On modern SKEE, initialization should not occur during save loading. The first RaceMenu use should produce lines similar to:
+Un rapport utile doit inclure le log complet, la version Skyrim/SKSE/RaceMenu et le scénario précis.
 
-```text
-Initializing RaceMenu/SKEE integration on demand
-SKEE interface versions: Overlay=2 Override=2 ActorUpdate=2
-Selected SKEE backend: modern (...)
-```
+## Documentation développeur
 
-Modern style updates should then report:
+- AGENTS.md — règles obligatoires pour agents
+- docs/INDEX.md — index documentaire
+- docs/MEMORY.md — mémoire persistante
+- docs/ARCHITECTURE.md — architecture technique
+- docs/DECISIONS.md — décisions/ADR
+- docs/ROADMAP.md — feuille de route
+- docs/STATUS.md — état courant
+- docs/KNOWN_ISSUES.md — bugs et régressions
+- docs/REQUIREMENTS.md — exigences
+- docs/CONVENTIONS.md — conventions
+- docs/DEVELOPMENT.md — environnement et build
+- docs/TESTING.md — validation
+- docs/HANDOVER.md — passation immédiate
+- CHANGELOG.md — historique
+- NEXUS.md — brouillon de publication
 
-```text
-refresh=targeted-node
-```
+## Contribution et maintenance
 
-## Build
+Toute session de développement doit mettre à jour l'état documentaire concerné. Ne jamais présenter un test non exécuté comme réussi.
 
-```bat
-build_release.bat
-```
-
-Expected archive:
-
-```text
-dist/BodyHairSliders-v0.10.4-FOMOD.zip
-```
-
-`compiler_stubs/NiOverride.psc` is compile-time only and is not packaged as a RaceMenu replacement.
-
-## Changelog
-
-### v0.10.4
-
-- Completed the modern SKEE v2 node-property wrapper using the official RaceMenu interface layout.
-- Added targeted `SetNodeProperty()` live updates for overlay texture, tint and alpha.
-- Removed global `SetNodeProperties()` from normal modern style/color changes.
-- Added targeted live clearing for `None / Shaved`.
-- Targets the Full Body Hair live-update issue and modern Body Hair Color updates that were only visibly affecting some overlays.
-- Keeps ActorUpdateManager global refresh/flush operations disabled.
-
-### v0.10.3
-
-- Deferred RaceMenu/SKEE interface exchange until BodyHairSliders is actually used in RaceMenu.
-- Removed normal post-load SKEE interaction.
-- Fixed the reproducible save-load CTD triggered by early SKEE initialization on the tested Skyrim 1.6.1170 setup.
-
-### v0.10.2
-
-- Removed `AddNodeOverrideUpdate()` and `ActorUpdateManager::Flush()` from normal modern BodyHairSliders operations.
-- Stopped calling `AddOverlays()` on every slider movement.
-
-### v0.10.1
-
-- Optimized legacy Body Hair Color updates by caching active regions and batching the final NiOverride refresh.
-
-### v0.10.0
-
-- Added Body Hair Overlays for Male and Female support.
-- Added Full Body Hair.
+La branche dev/unified-runtime-support ne doit pas être mergée vers main sans autorisation explicite.

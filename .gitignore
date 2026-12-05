@@ -2,6 +2,7 @@ build/
 dist/
 .vs/
 .vscode/
+.codex/
 CMakeUserPresets.json
 *.user
 *.pdb

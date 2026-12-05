@@ -1,6 +1,6 @@
 {
   "name": "body-hair-sliders",
-  "version-string": "0.10.5",
+  "version-string": "0.11.0",
   "dependencies": [
     "commonlibsse-ng",
     "nlohmann-json"
