@@ -2,12 +2,12 @@
 
 ## À lire en premier
 
-1. ../AGENTS.md
-2. STATUS.md
+1. [../AGENTS.md](../AGENTS.md)
+2. [STATUS.md](STATUS.md)
 3. ce fichier
-4. KNOWN_ISSUES.md
-5. DECISIONS.md
-6. ARCHITECTURE.md
+4. [KNOWN_ISSUES.md](KNOWN_ISSUES.md)
+5. [DECISIONS.md](DECISIONS.md)
+6. [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Contexte essentiel
 
@@ -87,6 +87,8 @@ Attention : si git status montre des changements locaux, les préserver avant gi
 6. Vérifier le visage après changements répétés.
 7. Fermer/réouvrir RaceMenu et vérifier les valeurs.
 
+La procédure détaillée est dans [TESTING.md](TESTING.md).
+
 ## Logs attendus
 
 Le fichier BodyHairSliders.log doit montrer :
@@ -108,7 +110,7 @@ Le fichier BodyHairSliders.log doit montrer :
 - Ne pas installer les compiler_stubs.
 - Ne pas considérer le swatch couleur comme un simple paramètre AddSlider sans preuve.
 - Ne pas merger main automatiquement.
-- Ne pas présenter 0.11.0 comme validée en jeu avant exécution de TESTING.md.
+- Ne pas présenter 0.11.0 comme validée en jeu avant exécution de [TESTING.md](TESTING.md).
 
 ## Informations potentiellement manquantes
 

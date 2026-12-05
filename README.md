@@ -12,7 +12,7 @@ Le projet ne redistribue pas les textures ou meshes des providers : les mods d'o
 - La restructuration 0.11.0 ajoute la mémoire documentaire persistante ; elle ne modifie pas la logique runtime héritée de 0.10.5.
 - Le dernier correctif Papyrus doit encore être recompilé et les corrections Full Body / couleur doivent encore être revalidées en jeu.
 
-Pour reprendre le développement, commencer par AGENTS.md puis docs/STATUS.md et docs/HANDOVER.md.
+Pour reprendre le développement, commencer par [AGENTS.md](AGENTS.md), puis [docs/STATUS.md](docs/STATUS.md) et [docs/HANDOVER.md](docs/HANDOVER.md).
 
 ## Fonctionnalités
 
@@ -75,7 +75,7 @@ Cibles historiques :
 
 L'initialisation SKEE est différée jusqu'à l'utilisation de RaceMenu afin d'éviter l'interaction observée avec le chargement des overlays pendant le chargement d'une sauvegarde.
 
-Voir docs/ARCHITECTURE.md et docs/DECISIONS.md.
+Voir [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) et [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Prérequis
 
@@ -97,13 +97,7 @@ Voir docs/ARCHITECTURE.md et docs/DECISIONS.md.
 7. Lancer Skyrim et ouvrir RaceMenu.
 8. Ouvrir Hair.
 
-L'option Extended Overlay Slots configure :
-
-- Body = 20
-- Hands = 10
-- Feet = 10
-
-Elle sert à la capacité ; elle n'est pas le correctif du crash historique de chargement.
+L'option Extended Overlay Slots configure Body=20, Hands=10 et Feet=10. Elle sert à la capacité ; elle n'est pas le correctif du crash historique de chargement.
 
 ## Configuration
 
@@ -135,7 +129,7 @@ dist/BodyHairSliders-v0.11.0-FOMOD.zip
 
 Le build vérifie aussi la structure du FOMOD.
 
-La compilation finale 0.11.0 n'a pas encore été exécutée après la restructuration documentaire. Voir docs/TESTING.md.
+La compilation finale 0.11.0 n'a pas encore été exécutée après la restructuration documentaire. Voir [docs/TESTING.md](docs/TESTING.md).
 
 ## Diagnostics
 
@@ -147,21 +141,21 @@ Un rapport utile doit inclure le log complet, la version Skyrim/SKSE/RaceMenu et
 
 ## Documentation développeur
 
-- AGENTS.md — règles obligatoires pour agents
-- docs/INDEX.md — index documentaire
-- docs/MEMORY.md — mémoire persistante
-- docs/ARCHITECTURE.md — architecture technique
-- docs/DECISIONS.md — décisions/ADR
-- docs/ROADMAP.md — feuille de route
-- docs/STATUS.md — état courant
-- docs/KNOWN_ISSUES.md — bugs et régressions
-- docs/REQUIREMENTS.md — exigences
-- docs/CONVENTIONS.md — conventions
-- docs/DEVELOPMENT.md — environnement et build
-- docs/TESTING.md — validation
-- docs/HANDOVER.md — passation immédiate
-- CHANGELOG.md — historique
-- NEXUS.md — brouillon de publication
+- [AGENTS.md](AGENTS.md) — règles obligatoires pour agents
+- [docs/INDEX.md](docs/INDEX.md) — index documentaire
+- [docs/MEMORY.md](docs/MEMORY.md) — mémoire persistante
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — architecture technique
+- [docs/DECISIONS.md](docs/DECISIONS.md) — décisions/ADR
+- [docs/ROADMAP.md](docs/ROADMAP.md) — feuille de route
+- [docs/STATUS.md](docs/STATUS.md) — état courant
+- [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) — bugs et régressions
+- [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) — exigences
+- [docs/CONVENTIONS.md](docs/CONVENTIONS.md) — conventions
+- [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) — environnement et build
+- [docs/TESTING.md](docs/TESTING.md) — validation
+- [docs/HANDOVER.md](docs/HANDOVER.md) — passation immédiate
+- [CHANGELOG.md](CHANGELOG.md) — historique
+- [NEXUS.md](NEXUS.md) — brouillon de publication
 
 ## Contribution et maintenance
 
